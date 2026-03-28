@@ -5,6 +5,18 @@ export type AddonKey =
 	| "replacementCar"
 	| "zeroDeductible";
 
+export type PackageOption = {
+	id: InsurancePackage;
+	title: string;
+	description: string[];
+};
+
+export type AddonOption = {
+	id: AddonKey;
+	label: string;
+	description: string;
+};
+
 export type DriverInfo = {
 	firstName: string;
 	lastName: string;
@@ -26,18 +38,24 @@ export type PricingInfo = {
 	monthlyPrice: number;
 };
 
+export type PriceDisplayMode = "monthly" | "annual";
+
+export type PurchaseFlowStep = 1 | 2 | 3;
+
 export type AutoInsuranceState = {
-	step: number;
+	step: PurchaseFlowStep;
 	driver: DriverInfo;
 	vehicle: VehicleInfo;
 	packageType: InsurancePackage;
 	addons: AddonKey[];
+	policyStartDate: string;
 	pricing: PricingInfo;
+	priceDisplayMode: PriceDisplayMode;
 };
 
 export type AutoInsuranceContextType = {
 	state: AutoInsuranceState;
-	setStep: (step: number) => void;
+	setStep: (step: PurchaseFlowStep) => void;
 	nextStep: () => void;
 	prevStep: () => void;
 	updateDriver: (data: Partial<DriverInfo>) => void;
@@ -45,5 +63,22 @@ export type AutoInsuranceContextType = {
 	setPackageType: (packageType: InsurancePackage) => void;
 	toggleAddon: (addon: AddonKey) => void;
 	setPricing: (pricing: PricingInfo) => void;
+	setPriceDisplayMode: (mode: PriceDisplayMode) => void;
+	setPolicyStartDate: (isoDate: string) => void;
 	resetForm: () => void;
+};
+
+export type PurchaseStepPrimaryAction = {
+	label: string;
+	type?: "button" | "submit";
+	onClick?: () => void;
+	disabled?: boolean;
+	loading?: boolean;
+	spinnerLabel?: string;
+};
+
+export type PurchaseStepBackAction = {
+	onClick: () => void;
+	disabled?: boolean;
+	label?: string;
 };

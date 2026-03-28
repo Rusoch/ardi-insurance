@@ -1,12 +1,11 @@
-import { useState, useEffect } from "react";
-import { useAutoInsuranceContext } from "@/context/useAutoInsuranceContext";
-import { fetchDriverByPersonalNumber } from "../../api/fetchDriverByPersonalNumber";
+import { useAutoInsuranceContext } from "@/features/auto-insurance/context/useAutoInsuranceContext";
 import { Spinner } from "@/shared/components/Spinner";
 import {
 	PHONE_DIGIT_LENGTH,
 	PHONE_PREFIX,
 	type StepOneErrors,
 } from "@/features/auto-insurance/utils/validation";
+import { useDriverLookup } from "./hooks/useDriverLookup";
 
 function maxBirthDateForMinimumAge(
 	minYears: number,
@@ -23,14 +22,6 @@ function maxBirthDateForMinimumAge(
 	return `${yyyy}-${mm}-${dd}`;
 }
 
-function normalizePhoneDigitsFromApi(raw: string, maxLen: number): string {
-	let digits = raw.replace(/\D/g, "");
-	if (digits.startsWith("995")) {
-		digits = digits.slice(3);
-	}
-	return digits.slice(0, maxLen);
-}
-
 export type DriverFormErrors = Pick<
 	StepOneErrors,
 	"firstName" | "lastName" | "personalNumber" | "birthDate" | "phoneNumber"
@@ -43,41 +34,7 @@ type Props = {
 
 export const DriverForm = ({ errors, onFieldBlur }: Props) => {
 	const { state, updateDriver } = useAutoInsuranceContext();
-	const [isCheckingPersonalNumber, setIsCheckingPersonalNumber] =
-		useState(false);
-	useEffect(() => {
-		if (!state.driver.personalNumber) {
-			updateDriver({
-				firstName: "",
-				lastName: "",
-				birthDate: "",
-				phoneNumber: "",
-			});
-			return;
-		}
-		if (state.driver.personalNumber.length !== 11) return;
-		const checkPersonalNumber = setTimeout(async () => {
-			try {
-				setIsCheckingPersonalNumber(true);
-				const data = await fetchDriverByPersonalNumber(
-					state.driver.personalNumber,
-				);
-				updateDriver({
-					firstName: data.firstName,
-					lastName: data.lastName,
-					birthDate: data.birthDate,
-					phoneNumber: normalizePhoneDigitsFromApi(
-						data.phoneNumber,
-						PHONE_DIGIT_LENGTH,
-					),
-				});
-			} finally {
-				setIsCheckingPersonalNumber(false);
-			}
-		}, 500);
-
-		return () => clearTimeout(checkPersonalNumber);
-	}, [state.driver.personalNumber, updateDriver]);
+	const { isCheckingPersonalNumber } = useDriverLookup();
 
 	return (
 		<section className="space-y-4">
@@ -86,9 +43,10 @@ export const DriverForm = ({ errors, onFieldBlur }: Props) => {
 					Driver Information
 				</h2>
 				<p className="text-sm text-gray-600">
-					Enter your <span className="font-medium text-gray-800">personal number</span>{" "}
-					(11 digits). Your name, birth date, and phone can load automatically from
-					the state registration system—then confirm or adjust if needed.
+					Enter your{" "}
+					<span className="font-medium text-gray-800">personal number</span> (11
+					digits). Your name, birth date, and phone may load automatically from
+					the state registration system. Confirm or adjust if needed.
 				</p>
 			</div>
 
@@ -228,14 +186,14 @@ export const DriverForm = ({ errors, onFieldBlur }: Props) => {
 					)}
 				</div>
 
-				<div className="md:col-span-2">
+				<div>
 					<label
 						className="mb-1 block text-sm font-medium text-gray-700"
 						htmlFor="driver-phone-local"
 					>
 						Phone Number
 					</label>
-					<div className="flex w-full max-w-md rounded-lg border border-gray-300 focus-within:border-blue-500">
+					<div className="flex w-full rounded-lg border border-gray-300 focus-within:border-blue-500">
 						<span
 							className="flex shrink-0 items-center border-r border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700"
 							aria-hidden

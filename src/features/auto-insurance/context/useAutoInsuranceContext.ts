@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { AutoInsuranceContext} from "./AutoInsuranceContext";
+import { AutoInsuranceContext } from "./AutoInsuranceProvider";
 
 export const useAutoInsuranceContext = () => {
 	const context = useContext(AutoInsuranceContext);

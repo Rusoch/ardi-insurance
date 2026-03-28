@@ -1,12 +1,10 @@
-import { useAutoInsuranceContext } from "@/context/useAutoInsuranceContext";
-import { useEffect, useState } from "react";
-import { fetchVehicleByPlate } from "../../api/fetchVehicleByPlate";
+import { useAutoInsuranceContext } from "@/features/auto-insurance/context/useAutoInsuranceContext";
 import { Spinner } from "@/shared/components/Spinner";
 import {
 	normalizeVehiclePlateInput,
-	VEHICLE_PLATE_REGEX,
 	type StepOneErrors,
 } from "@/features/auto-insurance/utils/validation";
+import { useVehiclePlateLookup } from "./hooks/useVehiclePlateLookup";
 
 export type VehicleFormErrors = Pick<
 	StepOneErrors,
@@ -19,35 +17,8 @@ type Props = {
 
 export const VehicleForm = ({ errors, onFieldBlur }: Props) => {
 	const { state, updateVehicle } = useAutoInsuranceContext();
-	const [isCheckingPlate, setIsCheckingPlate] = useState(false);
+	const { isCheckingPlate } = useVehiclePlateLookup();
 	const yearNow = new Date().getFullYear();
-
-	useEffect(() => {
-		const plate = state.vehicle.plateNumber;
-		if (!plate) {
-			updateVehicle({ brand: "", model: "", year: undefined });
-			return;
-		}
-		if (!VEHICLE_PLATE_REGEX.test(plate)) {
-			updateVehicle({ brand: "", model: "", year: undefined });
-			return;
-		}
-		const checkPlate = setTimeout(async () => {
-			try {
-				setIsCheckingPlate(true);
-				const data = await fetchVehicleByPlate(plate);
-				updateVehicle({
-					brand: data.brand,
-					model: data.model,
-					year: data.year,
-				});
-			} finally {
-				setIsCheckingPlate(false);
-			}
-		}, 500);
-
-		return () => clearTimeout(checkPlate);
-	}, [state.vehicle.plateNumber, updateVehicle]);
 
 	return (
 		<section className="space-y-4">
@@ -56,9 +27,10 @@ export const VehicleForm = ({ errors, onFieldBlur }: Props) => {
 					Vehicle Information
 				</h2>
 				<p className="text-sm text-gray-600">
-					Enter the <span className="font-medium text-gray-800">plate number</span> in
-					the standard format. Brand, model, and year load from the state registration
-					system—you do not need to enter those separately if they appear automatically.
+					Enter the{" "}
+					<span className="font-medium text-gray-800">plate number</span> in the
+					standard format. Brand, model, and year may load automatically from
+					the state registration system. Confirm or adjust if needed.
 				</p>
 			</div>
 
@@ -184,7 +156,7 @@ export const VehicleForm = ({ errors, onFieldBlur }: Props) => {
 					)}
 				</div>
 
-				<div className="md:col-span-2">
+				<div>
 					<label
 						className="mb-1 block text-sm font-medium text-gray-700"
 						htmlFor="vehicle-price"
@@ -212,9 +184,7 @@ export const VehicleForm = ({ errors, onFieldBlur }: Props) => {
 						}}
 						onBlur={() => onFieldBlur?.("price")}
 						aria-invalid={errors.price !== ""}
-						aria-describedby={
-							errors.price ? "vehicle-price-error" : undefined
-						}
+						aria-describedby={errors.price ? "vehicle-price-error" : undefined}
 						className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-blue-500"
 					/>
 					{errors.price && (

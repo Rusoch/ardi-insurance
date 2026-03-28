@@ -1,0 +1,3 @@
+export const STEP_NEXT_DELAY_MS = 650;
+
+export const PURCHASE_CONFIRM_DELAY_MS = 1200;

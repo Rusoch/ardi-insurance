@@ -3,7 +3,7 @@ type SpinnerProps = {
 	"aria-label"?: string;
 };
 
-const base =
+const baseClass =
 	"inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent";
 
 export function Spinner({
@@ -14,7 +14,7 @@ export function Spinner({
 		<span
 			role="status"
 			aria-label={ariaLabel}
-			className={[base, className].filter(Boolean).join(" ")}
+			className={[baseClass, className].filter(Boolean).join(" ")}
 		/>
 	);
 }

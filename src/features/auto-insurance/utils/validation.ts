@@ -1,4 +1,6 @@
 import type { DriverInfo, VehicleInfo } from "@/features/auto-insurance/types/autoInsurance.types";
+import { calculateAge } from "./age";
+import { getAnnualPolicyPeriodFromStartInput } from "@/features/auto-insurance/utils/policyPeriod";
 
 export const PHONE_PREFIX = "+995";
 export const PHONE_DIGIT_LENGTH = 9;
@@ -33,7 +35,6 @@ export const getOnlyDigits = (value: string): string => {
 	return value.replace(/\D/g, "");
 };
 
-/** 7 characters: 2 letters, 3 digits, 2 letters (e.g. AA123BB). */
 export const VEHICLE_PLATE_REGEX = /^[A-Z]{2}\d{3}[A-Z]{2}$/;
 
 export const normalizeVehiclePlateInput = (raw: string): string => {
@@ -49,23 +50,6 @@ export const normalizeVehiclePlateInput = (raw: string): string => {
 		}
 	}
 	return out;
-};
-
-export const calculateAge = (birthDate: string): number => {
-	const today = new Date();
-	const birth = new Date(birthDate);
-
-	let age = today.getFullYear() - birth.getFullYear();
-	const monthDiff = today.getMonth() - birth.getMonth();
-
-	if (
-		monthDiff < 0 ||
-		(monthDiff === 0 && today.getDate() < birth.getDate())
-	) {
-		age--;
-	}
-
-	return age;
 };
 
 export const validateStepOne = (
@@ -136,3 +120,11 @@ export const validateStepOne = (
 
 	return errors;
 };
+
+export const isStepOneValid = (driver: DriverInfo, vehicle: VehicleInfo): boolean => {
+	const errors = validateStepOne(driver, vehicle);
+	return !Object.values(errors).some((message) => message !== "");
+};
+
+export const isStepTwoValid = (policyStartDate: string): boolean =>
+	getAnnualPolicyPeriodFromStartInput(policyStartDate) !== null;
