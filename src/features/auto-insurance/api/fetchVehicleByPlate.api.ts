@@ -3,7 +3,7 @@ import { delay } from "@/shared/utils/delay";
 
 export const fetchVehicleByPlate = async (
 	plateNumber: string,
-): Promise<Pick<VehicleInfo, "brand" | "model" | "year">> => {
+): Promise<Pick<VehicleInfo, "brand" | "model" | "year" | "price">> => {
 	await delay(1000);
 
 	switch (plateNumber) {
@@ -12,6 +12,7 @@ export const fetchVehicleByPlate = async (
 				brand: "Toyota",
 				model: "Camry",
 				year: 2020,
+				price: 48_000,
 			};
 
 		case "BB456CC":
@@ -19,6 +20,7 @@ export const fetchVehicleByPlate = async (
 				brand: "BMW",
 				model: "X5",
 				year: 2019,
+				price: 95_000,
 			};
 
 		default:
@@ -26,6 +28,7 @@ export const fetchVehicleByPlate = async (
 				brand: "Mercedes",
 				model: "C300",
 				year: 2021,
+				price: 45_000,
 			};
 	}
 };

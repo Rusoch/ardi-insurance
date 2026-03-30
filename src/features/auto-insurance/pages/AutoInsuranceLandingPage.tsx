@@ -29,7 +29,7 @@ const AutoInsuranceLandingPage = () => {
 					Purchase Auto Insurance Online
 				</p>
 				<Link
-					to="/auto-insurance"
+					to="/auto-insurance/purchase"
 					className="mt-10 inline-flex min-h-12 items-center justify-center rounded-lg bg-green-700 px-8 text-base font-semibold text-white shadow-lg transition hover:bg-green-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 				>
 					Purchase Auto Insurance

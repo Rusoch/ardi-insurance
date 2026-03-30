@@ -65,15 +65,15 @@ export function ToastProvider({ children }: Props) {
 
 			{isVisible ? (
 				<div
-					className="pointer-events-none fixed right-4 top-4 z-50 w-[min(24rem,calc(100vw-2rem))] sm:right-6 sm:top-6"
+					className="pointer-events-none fixed right-4 top-16 z-50 w-[min(24rem,calc(100vw-2rem))] sm:right-6 sm:top-20"
 					role="status"
 					aria-live="polite"
 				>
 					<div
 						className={`pointer-events-auto flex items-start gap-3 rounded-lg border px-4 py-3 shadow-md ${
 							toastType === "success"
-								? "border-green-600 bg-white text-green-800"
-								: "border-red-600 bg-white text-red-800"
+								? "border-green-600 bg-white text-green-800 dark:border-green-500 dark:bg-stone-600 dark:text-green-300"
+								: "border-red-600 bg-white text-red-800 dark:border-red-500 dark:bg-stone-600 dark:text-red-300"
 						}`}
 					>
 						<p className="min-w-0 flex-1 text-sm font-medium">{message}</p>

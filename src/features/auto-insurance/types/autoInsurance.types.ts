@@ -53,6 +53,17 @@ export type AutoInsuranceState = {
 	priceDisplayMode: PriceDisplayMode;
 };
 
+export type SavedQuote = {
+	id: string;
+	createdAt: string;
+	driver: DriverInfo;
+	vehicle: VehicleInfo;
+	packageType: InsurancePackage;
+	addons: AddonKey[];
+	policyStartDate: string;
+	pricing: PricingInfo;
+};
+
 export type AutoInsuranceContextType = {
 	state: AutoInsuranceState;
 	setStep: (step: PurchaseFlowStep) => void;
@@ -66,6 +77,7 @@ export type AutoInsuranceContextType = {
 	setPriceDisplayMode: (mode: PriceDisplayMode) => void;
 	setPolicyStartDate: (isoDate: string) => void;
 	resetForm: () => void;
+	restoreFromSavedQuote: (quote: SavedQuote) => void;
 };
 
 export type PurchaseStepPrimaryAction = {
@@ -81,4 +93,14 @@ export type PurchaseStepBackAction = {
 	onClick: () => void;
 	disabled?: boolean;
 	label?: string;
+};
+
+export type AutoInsurancePurchaseNavigationState = {
+	driver: DriverInfo;
+	vehicle: VehicleInfo;
+	packageType: InsurancePackage;
+	addons: AddonKey[];
+	pricing: PricingInfo;
+	policyStartLabel: string;
+	policyEndLabel: string;
 };

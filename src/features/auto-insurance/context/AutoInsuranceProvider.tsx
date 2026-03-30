@@ -1,26 +1,32 @@
 import {
-	createContext,
 	useState,
 	useMemo,
 	useCallback,
+	useEffect,
 	type ReactNode,
 } from "react";
+import { AutoInsuranceContext } from "./useAutoInsuranceContext";
+import { saveDraft, loadDraft } from "../utils/storage";
 import { formatDateForLocalInput } from "../utils/policyPeriod";
 import type {
 	AddonKey,
-	AutoInsuranceContextType,
 	AutoInsuranceState,
 	DriverInfo,
 	InsurancePackage,
 	PricingInfo,
 	PriceDisplayMode,
 	PurchaseFlowStep,
+	SavedQuote,
 	VehicleInfo,
 } from "../types/autoInsurance.types";
+import { calculatePrice } from "../utils/calculatePrice";
 
 const PURCHASE_FLOW_STEPS: PurchaseFlowStep[] = [1, 2, 3];
 
 function createInitialState(): AutoInsuranceState {
+	const saved = loadDraft<AutoInsuranceState>();
+	if (saved) return saved;
+
 	return {
 		step: 1,
 		driver: {
@@ -46,15 +52,12 @@ function createInitialState(): AutoInsuranceState {
 	};
 }
 
-export const AutoInsuranceContext =
-	createContext<AutoInsuranceContextType | null>(null);
-
-type Props = {
-	children: ReactNode;
-};
-
-export function AutoInsuranceProvider({ children }: Props) {
+export function AutoInsuranceProvider({ children }: { children: ReactNode }) {
 	const [state, setState] = useState<AutoInsuranceState>(createInitialState);
+
+	useEffect(() => {
+		saveDraft(state);
+	}, [state]);
 
 	const setStep = useCallback((step: PurchaseFlowStep) => {
 		setState((prevState) => ({ ...prevState, step }));
@@ -67,7 +70,6 @@ export function AutoInsuranceProvider({ children }: Props) {
 				currentIndex + 1,
 				PURCHASE_FLOW_STEPS.length - 1,
 			);
-
 			return { ...prevState, step: PURCHASE_FLOW_STEPS[nextIndex] };
 		});
 	}, []);
@@ -76,7 +78,6 @@ export function AutoInsuranceProvider({ children }: Props) {
 		setState((prevState) => {
 			const currentIndex = PURCHASE_FLOW_STEPS.indexOf(prevState.step);
 			const prevIndex = Math.max(currentIndex - 1, 0);
-
 			return { ...prevState, step: PURCHASE_FLOW_STEPS[prevIndex] };
 		});
 	}, []);
@@ -104,7 +105,6 @@ export function AutoInsuranceProvider({ children }: Props) {
 			const addons = prevState.addons.includes(addon)
 				? prevState.addons.filter((item) => item !== addon)
 				: [...prevState.addons, addon];
-
 			return { ...prevState, addons };
 		});
 	}, []);
@@ -125,7 +125,29 @@ export function AutoInsuranceProvider({ children }: Props) {
 	}, []);
 
 	const resetForm = useCallback(() => {
-		setState(createInitialState());
+		setState({
+			...createInitialState(),
+			step: 1,
+		});
+	}, []);
+
+	const restoreFromSavedQuote = useCallback((quote: SavedQuote) => {
+		const pricing = calculatePrice({
+			driver: quote.driver,
+			vehicle: quote.vehicle,
+			packageType: quote.packageType,
+			addons: quote.addons,
+		});
+		setState({
+			step: 1,
+			driver: { ...quote.driver },
+			vehicle: { ...quote.vehicle },
+			packageType: quote.packageType,
+			addons: [...quote.addons],
+			policyStartDate: quote.policyStartDate,
+			pricing,
+			priceDisplayMode: "annual",
+		});
 	}, []);
 
 	const value = useMemo(
@@ -142,6 +164,7 @@ export function AutoInsuranceProvider({ children }: Props) {
 			setPriceDisplayMode,
 			setPolicyStartDate,
 			resetForm,
+			restoreFromSavedQuote,
 		}),
 		[
 			state,
@@ -156,6 +179,7 @@ export function AutoInsuranceProvider({ children }: Props) {
 			setPriceDisplayMode,
 			setPolicyStartDate,
 			resetForm,
+			restoreFromSavedQuote,
 		],
 	);
 

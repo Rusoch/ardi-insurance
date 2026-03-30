@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { QuoteHistory } from "@/features/auto-insurance/components/QuoteHistory";
 import {
 	DriverAndVehicleInfoStep,
 	PackageSelectionStep,
@@ -17,7 +18,7 @@ const checkpointClass = (
 	if (currentStep > stepIndex) {
 		return "bg-green-600 text-white";
 	}
-	return "bg-green-200 text-green-900";
+	return "bg-green-200 text-green-900 dark:bg-green-900/40 dark:text-green-100";
 };
 
 const purchaseSteps = [
@@ -42,12 +43,12 @@ const AutoInsurancePurchasePage = () => {
 					<Link
 						to="/"
 						onClick={resetForm}
-						className="text-sm font-semibold text-green-800 transition hover:text-green-900 hover:underline"
+						className="text-sm font-semibold text-green-800 transition hover:text-green-900 hover:underline dark:text-green-400 dark:hover:text-green-300"
 					>
 						← Back to home
 					</Link>
 				</div>
-				<h1 className="text-center text-2xl font-bold text-gray-900">
+				<h1 className="text-center text-2xl font-bold text-gray-900 dark:text-gray-100">
 					Purchase Auto Insurance
 				</h1>
 			</div>
@@ -61,6 +62,10 @@ const AutoInsurancePurchasePage = () => {
 						{icon} {label}
 					</div>
 				))}
+			</div>
+
+			<div className="mb-8">
+				<QuoteHistory />
 			</div>
 
 			{stepContent}

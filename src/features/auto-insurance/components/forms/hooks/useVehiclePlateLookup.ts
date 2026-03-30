@@ -12,7 +12,12 @@ export function useVehiclePlateLookup() {
 		readyToFetch: plate.length > 0 && VEHICLE_PLATE_REGEX.test(plate),
 		onBlocked: () => {
 			if (!plate || !VEHICLE_PLATE_REGEX.test(plate)) {
-				updateVehicle({ brand: "", model: "", year: undefined });
+				updateVehicle({
+					brand: "",
+					model: "",
+					year: undefined,
+					price: undefined,
+				});
 			}
 		},
 		fetch: async () => {
@@ -21,6 +26,7 @@ export function useVehiclePlateLookup() {
 				brand: data.brand,
 				model: data.model,
 				year: data.year,
+				price: data.price,
 			});
 		},
 	});
